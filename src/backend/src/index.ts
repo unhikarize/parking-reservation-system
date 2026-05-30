@@ -1,7 +1,8 @@
 import "@/config/env";
+import { errorHandler } from "@/presentation/middlewares/errorHandler";
 import adminUserRoutes from "@/presentation/routes/adminUserRoutes";
 import authRoutes from "@/presentation/routes/authRoutes";
-import { errorHandler } from "@/presentation/middlewares/errorHandler";
+import parkingRoutes from "@/presentation/routes/parkingRoutes";
 import { logger } from "@/shared/utils/logger";
 import cors from "cors";
 import dotenv from "dotenv";
@@ -15,8 +16,8 @@ app.use(cors());
 app.use(express.json());
 
 app.use("/api/admin", adminUserRoutes);
-
 app.use("/api/auth", authRoutes);
+app.use("/api/parking-spaces", parkingRoutes);
 
 // グローバルエラーハンドラーミドルウェア（最後に登録）
 app.use(errorHandler);

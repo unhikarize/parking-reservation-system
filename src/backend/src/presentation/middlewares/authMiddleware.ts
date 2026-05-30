@@ -1,5 +1,13 @@
-import { Request, Response, NextFunction } from "express";
 import { HTTP_STATUS } from "@/shared/constants/httpStatus";
+import { NextFunction, Request, Response } from "express";
+import jwt from "jsonwebtoken";
+
+export interface AuthRequest extends Request {
+  user?: {
+    userId: number;
+    role: string;
+  };
+}
 
 /**
  * JWT認証を行うミドルウェア
@@ -15,7 +23,7 @@ import { HTTP_STATUS } from "@/shared/constants/httpStatus";
  * @throws 401 トークンが存在しない、または不正な場合
  */
 export const authMiddleware = (
-  req: Request,
+  req: AuthRequest,
   res: Response,
   next: NextFunction,
 ): void => {
@@ -26,5 +34,32 @@ export const authMiddleware = (
     return;
   }
 
-  next();
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    res
+      .status(HTTP_STATUS.INTERNAL_SERVER_ERROR)
+      .json({ message: "JWT_SECRET is not configured" });
+    return;
+  }
+
+  try {
+    const payload = jwt.verify(token, secret) as {
+      userId: number;
+      role: string;
+    };
+
+    if (!payload || typeof payload.userId !== "number") {
+      res.status(HTTP_STATUS.UNAUTHORIZED).json({ message: "Unauthorized" });
+      return;
+    }
+
+    req.user = {
+      userId: payload.userId,
+      role: payload.role || "USER",
+    };
+
+    next();
+  } catch {
+    res.status(HTTP_STATUS.UNAUTHORIZED).json({ message: "Unauthorized" });
+  }
 };
