@@ -1,7 +1,7 @@
-import { Router } from "express";
-import { AuthController } from "@/presentation/controllers/authController";
 import { LoginUseCase } from "@/application/useCases/loginUseCase";
 import { userRepository } from "@/infrastructure/repositories/userRepository";
+import { AuthController } from "@/presentation/controllers/authController";
+import { Router } from "express";
 
 const router = Router();
 

@@ -12,8 +12,8 @@ export const userRepository: IUserRepository = {
    * @returns ユーザーまたはnull
    */
   findUserByBuildingAndRoom: async (
-    buildingNumber,
-    roomNumber,
+    buildingNumber: number,
+    roomNumber: number,
   ): Promise<User | null> => {
     const user = await prisma.user.findUnique({
       where: {
@@ -44,7 +44,7 @@ export const userRepository: IUserRepository = {
    * @param data ユーザーデータ
    * @returns 作成されたユーザー
    */
-  createUser: async (data): Promise<User> => {
+  createUser: async (data: Omit<User, "id">): Promise<User> => {
     const user = await prisma.user.create({
       data: {
         buildingNumber: data.buildingNumber,

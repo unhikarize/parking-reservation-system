@@ -6,7 +6,7 @@ import { Request, Response } from "express";
  * 認証関連のHTTPリクエストを処理するコントローラ
  */
 export class AuthController {
-  constructor(private loginUseCase: LoginUseCase) {}
+  constructor(private readonly loginUseCase: LoginUseCase) {}
 
   /**
    * ログインAPI

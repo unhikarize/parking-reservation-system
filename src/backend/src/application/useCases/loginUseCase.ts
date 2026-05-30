@@ -12,7 +12,7 @@ import jwt from "jsonwebtoken";
  * 成功時はJWTトークンを発行する
  */
 export class LoginUseCase {
-  constructor(private userRepository: IUserRepository) {}
+  constructor(private readonly userRepository: IUserRepository) {}
 
   /**
    * ログイン処理を実行する
