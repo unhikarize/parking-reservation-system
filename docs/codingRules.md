@@ -55,6 +55,7 @@ import { User } from '@/domain/entities/User'
 
 - anyは禁止（やむを得ない場合のみコメントで理由を書く）
 - 型は明示する（推論に頼りすぎない）
+- 関数の引数・戻り値にも必ず型を明記する
 - interfaceを基本とし、必要に応じてtypeを使用
 
 ---

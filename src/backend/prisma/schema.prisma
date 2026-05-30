@@ -7,16 +7,41 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// TODO: DBカラム名のスネークケース対応は必要なら別タスクで行う
 model User {
   id               BigInt   @id @default(autoincrement())
-  role             String   @default("USER")
+  role             String   @default("USER") @db.VarChar(20)
   buildingNumber   Int
   roomNumber       Int
-  name             String
+  name             String   @db.VarChar(50)
   isFirstLogin     Boolean  @default(true)
-  passwordHash     String
+  passwordHash     String   @db.VarChar(255)
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
+  reservations     Reservation[]
 
   @@unique([buildingNumber, roomNumber])
+}
+
+model ParkingSpace {
+  id           BigInt       @id @default(autoincrement())
+  spaceNumber  String       @unique @db.VarChar(10)
+  available    Boolean      @default(true)
+  createdAt    DateTime     @default(now())
+  reservations Reservation[]
+}
+
+model Reservation {
+  id              BigInt      @id @default(autoincrement())
+  parkingSpaceId  BigInt
+  userId          BigInt
+  carNumber       String      @db.VarChar(4)
+  startAt         DateTime
+  endAt           DateTime
+  deletedAt       DateTime?
+  createdAt       DateTime @default(now())
+
+  @@index([parkingSpaceId, startAt, endAt])
+  user            User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  parkingSpace    ParkingSpace @relation(fields: [parkingSpaceId], references: [id])
 }

@@ -14,7 +14,6 @@ tags:
   - name: Admin
 
 paths:
-
   /api/auth/login:
     post:
       tags: [Auth]
@@ -24,18 +23,18 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/LoginRequest'
+              $ref: "#/components/schemas/LoginRequest"
       responses:
         "200":
           description: ログイン成功
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/LoginResponse'
+                $ref: "#/components/schemas/LoginResponse"
         "401":
           description: 認証失敗
 
-  /api/parking-slots/timeline:
+  /api/parking-spaces/timeline:
     get:
       tags: [Parking]
       summary: タイムライン形式の予約状況取得
@@ -54,7 +53,7 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/TimelineSlot'
+                  $ref: "#/components/schemas/TimelineSpace"
 
   /api/reservations:
     post:
@@ -72,14 +71,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CreateReservationRequest'
+              $ref: "#/components/schemas/CreateReservationRequest"
       responses:
         "201":
           description: 予約作成成功
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Reservation'
+                $ref: "#/components/schemas/Reservation"
         "400":
           description: リクエスト不正
         "401":
@@ -103,7 +102,7 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/Reservation'
+                  $ref: "#/components/schemas/Reservation"
         "401":
           description: 認証エラー
 
@@ -144,7 +143,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CreateUserRequest'
+              $ref: "#/components/schemas/CreateUserRequest"
       responses:
         "201":
           description: 作成成功
@@ -172,7 +171,6 @@ paths:
           description: 権限エラー
 
 components:
-
   securitySchemes:
     bearerAuth:
       type: http
@@ -180,7 +178,6 @@ components:
       bearerFormat: JWT
 
   schemas:
-
     LoginRequest:
       type: object
       properties:
@@ -203,7 +200,7 @@ components:
         isFirstLogin:
           type: boolean
         user:
-          $ref: '#/components/schemas/User'
+          $ref: "#/components/schemas/User"
 
     User:
       type: object
@@ -251,7 +248,7 @@ components:
           type: string
           minLength: 1
           maxLength: 4
-          pattern: '^[0-9]{1,4}$'
+          pattern: "^[0-9]{1,4}$"
       required:
         - parkingSpaceId
         - startTime
@@ -279,7 +276,7 @@ components:
           type: string
           format: date-time
 
-    TimelineSlot:
+    TimelineSpace:
       type: object
       properties:
         parkingSpaceId:
