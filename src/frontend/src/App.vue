@@ -1,21 +1,29 @@
 <script setup lang="ts">
 import { loginApi } from "@/api/auth";
+import { getTimelineApi } from "@/api/parking";
+import type { TimelineSpace } from "@/api/parking";
 import { UI_MESSAGES } from "@/constants/messages";
 import { toUserFacingErrorMessage } from "@/utils/errorMapper";
-import { ref } from "vue";
+import { ref, onMounted } from "vue";
 
-/**
- * 入力値
- */
+// TODO: 全体的に見直す
+// このファイル肥大化しているようなきがするが良い？
+
+/** 入力値 */
 const buildingNumber = ref("");
 const roomNumber = ref("");
 const password = ref("");
 
-/**
- * メッセージ
- */
+/** メッセージ */
 const errorMessage = ref("");
 const successMessage = ref("");
+
+/** ログイン状態 */
+const isLoggedIn = ref(false);
+
+/** タイムライン */
+const timeline = ref<TimelineSpace[]>([]);
+const selectedDate = ref(new Date().toISOString().split("T")[0]);
 
 /**
  * ログイン処理
@@ -40,29 +48,36 @@ const login = async (): Promise<void> => {
     const token = response.token;
     localStorage.setItem("token", token);
 
-    const isFirstLogin = response.user.isFirstLogin;
-    if (isFirstLogin) {
-      successMessage.value = UI_MESSAGES.FIRST_LOGIN_SUCCESS;
-      setTimeout(() => {
-        window.location.href = "/change-password";
-      }, 1000);
-      return;
-    }
-
+    // TODO: 初回ログインについての実装を行う
     successMessage.value = UI_MESSAGES.LOGIN_SUCCESS;
 
-    const role = response.user.role;
-
     setTimeout(() => {
-      if (role === "ADMIN") {
-        window.location.href = "/admin";
-      } else {
-        window.location.href = "/top";
-      }
+      isLoggedIn.value = true;
+      loadTimeline();
     }, 1000);
   } catch (error: unknown) {
     errorMessage.value = toUserFacingErrorMessage(error);
   }
+};
+
+/**
+ * タイムラインを読み込む
+ * @returns void
+ */
+const loadTimeline = async (): Promise<void> => {
+  try {
+    timeline.value = await getTimelineApi(selectedDate.value);
+  } catch (error: unknown) {
+    console.error("Failed to load timeline:", error);
+  }
+};
+
+/**
+ * 日付変更時の処理
+ * @returns void
+ */
+const onDateChange = (): void => {
+  loadTimeline();
 };
 
 /**
@@ -75,45 +90,109 @@ const validateLoginFields = (): boolean => {
   }
   return true;
 };
+
+/**
+ * 初期化
+ */
+onMounted(() => {
+  // TODO: ローカルストレージからtokenってとっていいの？
+  // ローカルストレージからtokenが消去されるのはどんなとき？
+  // そもそもローカルストレージはどこにある？
+  const token = localStorage.getItem("token");
+  if (token) {
+    isLoggedIn.value = true;
+    loadTimeline();
+  }
+});
 </script>
 
 <template>
-  <div style="max-width: 400px; margin: 50px auto">
-    <h1>{{ UI_MESSAGES.APP_TITLE }}</h1>
-    <h2>{{ UI_MESSAGES.LOGIN_TITLE }}</h2>
+  <div v-if="isLoggedIn">
+    <div style="max-width: 800px; margin: 20px auto">
+      <h1>駐車場予約システム</h1>
+      <h2>予約状況</h2>
 
-    <div style="margin-bottom: 10px">
-      <input
-        v-model="buildingNumber"
-        :placeholder="UI_MESSAGES.BUILDING_PLACEHOLDER"
-        type="number"
-      />
+      <div style="margin-bottom: 20px">
+        <label for="date">日付:</label>
+        <input
+          id="date"
+          v-model="selectedDate"
+          type="date"
+          @change="onDateChange"
+        />
+      </div>
+
+      <div
+        v-if="timeline.length === 0"
+        style="text-align: center; padding: 50px"
+      >
+        読み込み中...
+      </div>
+
+      <div v-else>
+        <div
+          v-for="space in timeline"
+          :key="space.parkingSpaceId"
+          style="margin-bottom: 20px; border: 1px solid #ccc; padding: 10px"
+        >
+          <h3>{{ space.parkingSpaceNumber }}</h3>
+          <div v-if="space.reservations.length === 0">予約なし</div>
+          <div v-else>
+            <div
+              v-for="reservation in space.reservations"
+              :key="reservation.startTime"
+              style="margin: 5px 0"
+            >
+              <span :style="{ color: reservation.isMine ? 'green' : 'gray' }">
+                {{ new Date(reservation.startTime).toLocaleTimeString() }} -
+                {{ new Date(reservation.endTime).toLocaleTimeString() }}
+                {{ reservation.isMine ? "(自分の予約)" : "(他人の予約)" }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
+  </div>
 
-    <div style="margin-bottom: 10px">
-      <input
-        v-model="roomNumber"
-        :placeholder="UI_MESSAGES.ROOM_PLACEHOLDER"
-        type="number"
-      />
+  <div v-else>
+    <div style="max-width: 400px; margin: 50px auto">
+      <h1>{{ UI_MESSAGES.APP_TITLE }}</h1>
+      <h2>{{ UI_MESSAGES.LOGIN_TITLE }}</h2>
+
+      <div style="margin-bottom: 10px">
+        <input
+          v-model="buildingNumber"
+          :placeholder="UI_MESSAGES.BUILDING_PLACEHOLDER"
+          type="number"
+        />
+      </div>
+
+      <div style="margin-bottom: 10px">
+        <input
+          v-model="roomNumber"
+          :placeholder="UI_MESSAGES.ROOM_PLACEHOLDER"
+          type="number"
+        />
+      </div>
+
+      <div style="margin-bottom: 10px">
+        <input
+          v-model="password"
+          type="password"
+          :placeholder="UI_MESSAGES.PASSWORD_PLACEHOLDER"
+        />
+      </div>
+
+      <button @click="login">{{ UI_MESSAGES.LOGIN_BUTTON }}</button>
+
+      <p v-if="successMessage" style="color: green">
+        {{ successMessage }}
+      </p>
+
+      <p v-if="errorMessage" style="color: red">
+        {{ errorMessage }}
+      </p>
     </div>
-
-    <div style="margin-bottom: 10px">
-      <input
-        v-model="password"
-        type="password"
-        :placeholder="UI_MESSAGES.PASSWORD_PLACEHOLDER"
-      />
-    </div>
-
-    <button @click="login">{{ UI_MESSAGES.LOGIN_BUTTON }}</button>
-
-    <p v-if="successMessage" style="color: green">
-      {{ successMessage }}
-    </p>
-
-    <p v-if="errorMessage" style="color: red">
-      {{ errorMessage }}
-    </p>
   </div>
 </template>
