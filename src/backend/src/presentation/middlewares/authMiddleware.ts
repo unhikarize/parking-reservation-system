@@ -59,7 +59,10 @@ export const authMiddleware = (
     };
 
     next();
-  } catch {
+  } catch (error) {
+    console.error("JWT verification error:", error instanceof Error ? error.message : error);
+    console.error("Token:", token);
+    console.error("Secret:", secret);
     res.status(HTTP_STATUS.UNAUTHORIZED).json({ message: "Unauthorized" });
   }
 };

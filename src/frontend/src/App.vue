@@ -92,6 +92,29 @@ const validateLoginFields = (): boolean => {
 };
 
 /**
+ * トークンの有効期限を確認する
+ * @param token JWT トークン
+ * @returns boolean 有効な場合true
+ */
+const isTokenValid = (token: string): boolean => {
+  try {
+    const parts = token.split(".");
+    if (parts.length !== 3) {
+      return false;
+    }
+    // ペイロード部分をデコード
+    const payload = JSON.parse(atob(parts[1])) as { exp?: number };
+    if (!payload.exp) {
+      return false;
+    }
+    // 現在時刻とトークン有効期限を比較（expはUNIXタイムスタンプ秒）
+    return payload.exp * 1000 > Date.now();
+  } catch {
+    return false;
+  }
+};
+
+/**
  * 初期化
  */
 onMounted(() => {
@@ -99,9 +122,12 @@ onMounted(() => {
   // ローカルストレージからtokenが消去されるのはどんなとき？
   // そもそもローカルストレージはどこにある？
   const token = localStorage.getItem("token");
-  if (token) {
+  if (token && isTokenValid(token)) {
     isLoggedIn.value = true;
     loadTimeline();
+  } else if (token) {
+    // 有効期限切れのトークンは削除
+    localStorage.removeItem("token");
   }
 });
 </script>
