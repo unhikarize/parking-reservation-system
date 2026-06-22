@@ -11,12 +11,12 @@
 
 最終的に以下の状態を作ります。
 
-* Node.jsが使える
-* Docker（Rancher Desktop）が使える
-* PostgreSQLが起動している
-* DBに接続できる
-* Prismaが動く
-* 開発の準備が完了している
+- Node.jsが使える
+- Docker（Rancher Desktop）が使える
+- PostgreSQLが起動している
+- DBに接続できる
+- Prismaが動く
+- 開発の準備が完了している
 
 ---
 
@@ -24,13 +24,13 @@
 
 以下をインストールします。
 
-| ツール             | 用途                    |
-| --------------- | --------------------- |
+| ツール          | 用途                          |
+| --------------- | ----------------------------- |
 | Node.js         | JavaScript実行環境（npm含む） |
-| Rancher Desktop | Docker環境              |
-| WSL2            | Linux環境（Dockerの土台）    |
-| DBeaver         | DB確認ツール               |
-| VSCode          | エディタ                  |
+| Rancher Desktop | Docker環境                    |
+| WSL2            | Linux環境（Dockerの土台）     |
+| DBeaver         | DB確認ツール                  |
+| VSCode          | エディタ                      |
 
 ---
 
@@ -47,8 +47,8 @@ https://nodejs.org/
 
 ## 2.2 インストール
 
-* ダウンロードしたファイルを実行
-* 基本すべて「Next」でOK
+- ダウンロードしたファイルを実行
+- 基本すべて「Next」でOK
 
 ---
 
@@ -113,9 +113,9 @@ wsl -l -v
 
 ## 3.3 以下の場合はリセット推奨
 
-* VERSIONが「1」
-* エラーが出る
-* 動作が怪しい
+- VERSIONが「1」
+- エラーが出る
+- 動作が怪しい
 
 ---
 
@@ -148,8 +148,8 @@ wsl --install -d Ubuntu
 
 再起動後、以下を設定：
 
-* ユーザー名（例：user）
-* パスワード
+- ユーザー名（例：user）
+- パスワード
 
 ---
 
@@ -178,8 +178,8 @@ https://rancherdesktop.io/
 
 ## 4.2 インストール
 
-* ダウンロードしたファイルを実行
-* インストール完了まで待つ
+- ダウンロードしたファイルを実行
+- インストール完了まで待つ
 
 ---
 
@@ -244,8 +244,8 @@ https://dbeaver.io/
 
 ## 6.2 インストール
 
-* ダウンロードしたファイルを実行
-* デフォルト設定でOK
+- ダウンロードしたファイルを実行
+- デフォルト設定でOK
 
 ---
 
@@ -257,7 +257,7 @@ https://dbeaver.io/
 
 ## 6.4 接続情報
 
-| 項目       | 値         |
+| 項目     | 値        |
 | -------- | --------- |
 | Host     | localhost |
 | Port     | 5432      |
@@ -269,8 +269,8 @@ https://dbeaver.io/
 
 ## 6.5 接続確認
 
-* 接続成功する
-* DBが見える
+- 接続成功する
+- DBが見える
 
 ---
 
@@ -348,7 +348,27 @@ https://dbeaver.io/
 
     npx prisma studio
     → GUIでデータベースの中身を確認できるツールを起動する
-    
+
+---
+
+## 9.4 シードデータ投入（重要）
+
+    npx prisma db seed --schema src/backend/prisma/schema.prisma
+    → テスト用のユーザー、駐車スペース、予約データなど初期データをDBに投入する
+
+---
+
+### 注意
+
+このコマンドで以下が自動実行されます：
+
+- 既存データは削除される
+- テストユーザー 2 名が作成される
+  - 建物1 室101（パスワード：password1）
+  - 建物2 室202（パスワード：password2）
+- 駐車スペース 5 台が作成される
+- テスト予約データが作成される
+
 ---
 
 # 10. フロントエンドセットアップ
@@ -365,8 +385,8 @@ https://dbeaver.io/
 
 以下を選択：
 
-- framework → Vue  
-- variant → TypeScript  
+- framework → Vue
+- variant → TypeScript
 
 → Vue + TypeScript のフロントエンドプロジェクトを作成する
 
@@ -381,10 +401,10 @@ https://dbeaver.io/
 
 以下をインストール：
 
-* Prisma
-* ESLint
-* Prettier
-* Thunder Client
+- Prisma
+- ESLint
+- Prettier
+- Thunder Client
 
 ---
 
@@ -392,13 +412,13 @@ https://dbeaver.io/
 
 すべてOKなら環境構築完了：
 
-* node -v が動く
-* npm -v が動く
-* wsl -l -v が VERSION 2
-* docker ps が動く
-* PostgreSQLコンテナが起動している
-* DBeaverで接続できる
-* prisma studioが開く
+- node -v が動く
+- npm -v が動く
+- wsl -l -v が VERSION 2
+- docker ps が動く
+- PostgreSQLコンテナが起動している
+- DBeaverで接続できる
+- prisma studioが開く
 
 ---
 
@@ -441,9 +461,9 @@ https://dbeaver.io/
 
 理由：
 
-* ローカル開発では不要
-* 設定が複雑
-* リソース消費が大きい
+- ローカル開発では不要
+- 設定が複雑
+- リソース消費が大きい
 
 ---
 
